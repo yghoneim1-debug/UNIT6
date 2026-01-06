@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suhaila Pro | Career & Skills</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+
+        :root {
+            --primary: #10b981;
+            --bg-dark: #020617;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-dark);
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+        }
+
+        .sidebar-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-item.active {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.2) 0%, transparent 100%);
+            border-left: 4px solid var(--primary);
+            color: white;
+        }
+
+        .choice-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .choice-card:hover {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .choice-card.correct {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .choice-card.wrong {
+            background: rgba(244, 63, 94, 0.2) !important;
+            border-color: #f43f5e !important;
+        }
+
+        .milestone-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.98);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 28px;
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #334155;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px; width: 20px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        .arabic-text { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.1em; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body class="p-0 m-0">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-80 bg-[#020617] border-r border-slate-800/50 flex flex-col fixed h-full z-50">
+            <div class="p-8">
+                <div class="flex items-center gap-4 mb-12">
+                    <div class="w-12 h-12 bg-emerald-500 rounded-2xl flex items-center justify-center font-black text-white text-xl shadow-emerald-500/20 shadow-2xl">S</div>
+                    <div>
+                        <span class="text-xl font-black tracking-tight text-white block">Suhaila<span class="text-emerald-500">.</span>Pro</span>
+                        <span class="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Career Mastery</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-3">
+                    <div onclick="showTab('dashboard')" id="nav-dashboard" class="sidebar-item active p-4 rounded-2xl flex items-center gap-4 cursor-pointer text-slate-400 group">
+                        <span class="group-hover:scale-110 transition-transform">📊</span> <span class="font-bold">Dashboard</span>
+                    </div>
+                    <div onclick="showTab('quiz')" id="nav-quiz" class="sidebar-item p-4 rounded-2xl flex items-center gap-4 cursor-pointer text-slate-400 group">
+                        <span class="group-hover:scale-110 transition-transform">💼</span> <span class="font-bold">Work Quiz</span>
+                    </div>
+                    <div onclick="showTab('vault')" id="nav-vault" class="sidebar-item p-4 rounded-2xl flex items-center gap-4 cursor-pointer text-slate-400 group">
+                        <span class="group-hover:scale-110 transition-transform">📚</span> <span class="font-bold">Career Vault</span>
+                    </div>
+                    <div onclick="showTab('settings')" id="nav-settings" class="sidebar-item p-4 rounded-2xl flex items-center gap-4 cursor-pointer text-slate-400 group">
+                        <span class="group-hover:scale-110 transition-transform">⚙️</span> <span class="font-bold">Settings</span>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="mt-auto p-8 bg-slate-900/20 border-t border-slate-800/50">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="relative">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Suhaila&backgroundColor=10b981" class="w-12 h-12 rounded-2xl bg-slate-800 border border-emerald-500/30">
+                        <div class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-[#020617] rounded-full"></div>
+                    </div>
+                    <div>
+                        <p class="text-sm font-black text-white">Suhaila A.</p>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider" id="sidebar-level-text">Lv. 1 Professional</p>
+                    </div>
+                </div>
+                <div class="w-full bg-slate-800/50 h-2 rounded-full overflow-hidden">
+                    <div id="sidebar-xp-bar" class="bg-emerald-500 h-full w-0 transition-all duration-700"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-80 p-12">
+            <header class="flex justify-between items-start mb-12">
+                <div>
+                    <h1 id="tab-title" class="text-4xl font-black text-white">Career Overview</h1>
+                    <p class="text-slate-500 mt-2 font-medium" id="header-subtitle">Module: Employment & Professional Skills.</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="glass-card px-6 py-3 flex items-center gap-4">
+                        <div class="text-center">
+                            <span class="text-[10px] text-slate-500 uppercase font-black block leading-none mb-1">Streak</span>
+                            <span class="text-orange-400 font-black text-xl" id="header-streak">🔥 0</span>
+                        </div>
+                        <div class="h-8 w-[1px] bg-slate-800"></div>
+                        <div class="text-center">
+                            <span class="text-[10px] text-slate-500 uppercase font-black block leading-none mb-1">Total XP</span>
+                            <span class="text-emerald-400 font-black text-xl" id="header-xp">0</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard -->
+            <div id="dashboard-tab" class="tab-content block">
+                <div class="grid grid-cols-12 gap-8">
+                    <div class="col-span-8 glass-card p-10 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-10 opacity-5 group-hover:opacity-10 transition-opacity">
+                            <span class="text-9xl">🚀</span>
+                        </div>
+                        <h2 class="text-2xl font-black mb-8 text-white">Current Mastery Level</h2>
+                        
+                        <div class="grid grid-cols-3 gap-6 mb-10">
+                            <div class="bg-slate-900/40 p-6 rounded-3xl border border-white/5">
+                                <p class="text-[10px] text-slate-500 uppercase font-black mb-2 tracking-widest">Vault Count</p>
+                                <p class="text-3xl font-black text-white" id="stat-words-mastered">0 / 112</p>
+                            </div>
+                            <div class="bg-slate-900/40 p-6 rounded-3xl border border-white/5">
+                                <p class="text-[10px] text-slate-500 uppercase font-black mb-2 tracking-widest">Accuracy</p>
+                                <p class="text-3xl font-black text-emerald-400" id="stat-success-rate">0%</p>
+                            </div>
+                            <div class="bg-slate-900/40 p-6 rounded-3xl border border-white/5">
+                                <p class="text-[10px] text-slate-500 uppercase font-black mb-2 tracking-widest">Focus Time</p>
+                                <p class="text-3xl font-black text-white" id="stat-time-studied">0:00</p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-end mb-3">
+                            <span class="text-slate-400 font-bold text-sm">Professional Vocabulary Completion</span>
+                            <span class="text-emerald-400 font-black" id="main-progress-text">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-900 h-4 rounded-full p-1 border border-white/5">
+                            <div id="main-progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full w-0 transition-all duration-1000"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-4 glass-card p-10 flex flex-col items-center text-center">
+                        <h2 class="text-lg font-black mb-6 text-white uppercase tracking-widest">Job Ready Goal</h2>
+                        <div class="relative w-40 h-40 mb-6">
+                            <svg class="w-full h-full" viewBox="0 0 100 100">
+                                <circle class="text-slate-900 stroke-current" stroke-width="10" fill="transparent" r="42" cx="50" cy="50"></circle>
+                                <circle id="goal-ring" class="text-emerald-500 stroke-current transition-all duration-1000" stroke-width="10" stroke-linecap="round" fill="transparent" r="42" cx="50" cy="50" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span class="text-3xl font-black text-white" id="goal-text">0</span>
+                                <span class="text-[10px] text-slate-500 font-bold uppercase">Terms</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-400 leading-relaxed">Master 25 professional terms today to reach Peak Performance!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz -->
+            <div id="quiz-tab" class="tab-content hidden">
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex justify-between items-center mb-10">
+                        <div class="flex items-center gap-6">
+                            <div>
+                                <span class="text-[10px] text-slate-500 uppercase font-black block mb-1">Career Training Progress</span>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-48 h-2 bg-slate-900 rounded-full overflow-hidden border border-white/5">
+                                        <div id="quiz-progress-bar" class="h-full bg-emerald-500 w-0 transition-all duration-300"></div>
+                                    </div>
+                                    <span id="quiz-progress-label" class="text-xs font-black text-slate-400">0/112</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="quiz-timer-container" class="px-8 py-3 bg-slate-900 border border-white/10 rounded-2xl font-mono text-emerald-400 font-black text-xl shadow-inner">20.0s</div>
+                    </div>
+
+                    <div class="glass-card p-16 text-center relative min-h-[500px]" id="quiz-card-main">
+                        <div id="question-area">
+                            <p class="text-emerald-400 font-black uppercase tracking-[0.2em] text-xs mb-6" id="quiz-instruction">Select Arabic Equivalent</p>
+                            <h2 id="current-word" class="text-5xl font-black mb-12 text-white">---</h2>
+                            <div id="options-container" class="grid grid-cols-2 gap-4"></div>
+                            <div class="mt-12 pt-8 border-t border-slate-800/50 flex justify-center">
+                                <button id="next-btn" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white px-12 py-4 rounded-2xl font-black shadow-lg shadow-emerald-600/20 transform hover:scale-105 active:scale-95 transition-all" onclick="handleNext()">SUBMIT & NEXT ➔</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vault -->
+            <div id="vault-tab" class="tab-content hidden">
+                <div class="glass-card overflow-hidden">
+                    <div class="max-h-[650px] overflow-y-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="sticky top-0 bg-slate-900 z-10 shadow-xl">
+                                <tr>
+                                    <th class="p-8 text-[10px] text-slate-500 uppercase font-black tracking-widest border-b border-slate-800">English Term</th>
+                                    <th class="p-8 text-[10px] text-slate-500 uppercase font-black tracking-widest border-b border-slate-800 text-right">Arabic Translation</th>
+                                    <th class="p-8 text-[10px] text-slate-500 uppercase font-black tracking-widest border-b border-slate-800 text-center">Context</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vault-table-body" class="divide-y divide-slate-800/50"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div id="settings-tab" class="tab-content hidden">
+                <div class="max-w-2xl glass-card p-10">
+                    <h2 class="text-2xl font-black mb-10 text-white flex items-center gap-4">
+                        <span class="bg-emerald-500/10 p-2 rounded-xl text-emerald-400">⚙️</span> Training Controls
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-6 bg-slate-900/40 rounded-3xl border border-white/5">
+                            <div>
+                                <h3 class="font-black text-white">UI Feedback Sounds</h3>
+                                <p class="text-sm text-slate-500">Audio signals for correct/wrong answers</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-sound" checked onchange="saveSettings()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between p-6 bg-slate-900/40 rounded-3xl border border-white/5">
+                            <div>
+                                <h3 class="font-black text-white">Pressure Mode (Timers)</h3>
+                                <p class="text-sm text-slate-500">Enable countdown for interview simulation</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-zen" onchange="saveSettings()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between p-6 bg-slate-900/40 rounded-3xl border border-white/5">
+                            <div>
+                                <h3 class="font-black text-white">Career Milestones</h3>
+                                <p class="text-sm text-slate-500">Popups for every 5 successful answers</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-milestone" checked onchange="saveSettings()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const vocabulary = [
+            // List 1
+            { en: "employment", ar: "توظيف", cat: "Vocab" },
+            { en: "analysis", ar: "تحليل", cat: "Vocab" },
+            { en: "engagement", ar: "ارتباط / اشتباك", cat: "Vocab" },
+            { en: "analytics", ar: "تحليلات", cat: "Vocab" },
+            { en: "event", ar: "حدث", cat: "Vocab" },
+            { en: "approach", ar: "مفهوم / نهج", cat: "Vocab" },
+            { en: "examination", ar: "اختبار", cat: "Vocab" },
+            { en: "assessment", ar: "تقييم", cat: "Vocab" },
+            { en: "feature", ar: "خاصية / ميزة", cat: "Vocab" },
+            { en: "association", ar: "منظمة / جمعية", cat: "Vocab" },
+            { en: "footprint", ar: "بصمة", cat: "Vocab" },
+            { en: "attitude", ar: "اتجاه / شعور / موقف", cat: "Vocab" },
+            { en: "former", ar: "سابق", cat: "Vocab" },
+            { en: "candidate", ar: "مرشح", cat: "Vocab" },
+            { en: "generic", ar: "عام", cat: "Vocab" },
+            { en: "challenging", ar: "صعب", cat: "Vocab" },
+            { en: "highlight", ar: "يظهر / يبرز", cat: "Vocab" },
+            { en: "check-ins", ar: "اجتماعات متابعة", cat: "Vocab" },
+            { en: "hire", ar: "يوظف", cat: "Vocab" },
+            { en: "clear-headed", ar: "صافي الذهن", cat: "Vocab" },
+            { en: "hunt", ar: "بحث / يبحث", cat: "Vocab" },
+            { en: "colleague", ar: "زميل", cat: "Vocab" },
+            { en: "illustrator", ar: "رسام", cat: "Vocab" },
+            { en: "combine", ar: "يخلط / يمزج", cat: "Vocab" },
+            { en: "implementing", ar: "تنفيذ / تطبيق", cat: "Vocab" },
+            { en: "common ground", ar: "أرضية مشتركة", cat: "Vocab" },
+            { en: "impressive", ar: "مؤثر / مبهر", cat: "Vocab" },
+            { en: "competitor", ar: "منافس", cat: "Vocab" },
+            { en: "independently", ar: "بشكل مستقل", cat: "Vocab" },
+            { en: "innovative", ar: "مبدع / مبتكر", cat: "Vocab" },
+            { en: "content", ar: "محتوى", cat: "Vocab" },
+            { en: "internship", ar: "فترة التدريب", cat: "Vocab" },
+            { en: "coordinator", ar: "منسق (شخص)", cat: "Vocab" },
+            { en: "interview", ar: "مقابلة / حوار", cat: "Vocab" },
+            { en: "crisis", ar: "أزمة", cat: "Vocab" },
+            { en: "involve", ar: "يشرك", cat: "Vocab" },
+            { en: "customize", ar: "يخصص", cat: "Vocab" },
+            { en: "maintain", ar: "يحافظ على / يواصل", cat: "Vocab" },
+            { en: "department", ar: "قسم", cat: "Vocab" },
+            { en: "management", ar: "إدارة", cat: "Vocab" },
+            { en: "determine", ar: "يحدد", cat: "Vocab" },
+            { en: "marketing", ar: "التسويق", cat: "Vocab" },
+            { en: "employer", ar: "صاحب / جهة العمل", cat: "Vocab" },
+            { en: "mentor", ar: "مرشد", cat: "Vocab" },
+            { en: "method", ar: "طريقة", cat: "Vocab" },
+            { en: "relationship", ar: "علاقة", cat: "Vocab" },
+            { en: "modify", ar: "يعدل", cat: "Vocab" },
+            { en: "relevant", ar: "ذات صلة", cat: "Vocab" },
+            { en: "monitor", ar: "يراقب", cat: "Vocab" },
+            { en: "response", ar: "استجابة", cat: "Vocab" },
+            { en: "multiple", ar: "متعدد", cat: "Vocab" },
+            { en: "responsibility", ar: "مسؤولية", cat: "Vocab" },
+            { en: "networking", ar: "تواصل", cat: "Vocab" },
+            { en: "resume", ar: "سيرة ذاتية", cat: "Vocab" },
+            { en: "opportunity", ar: "فرصة", cat: "Vocab" },
+            { en: "round", ar: "جولة", cat: "Vocab" },
+            { en: "passion", ar: "عاطفة", cat: "Vocab" },
+            { en: "salary", ar: "راتب شهري", cat: "Vocab" },
+            { en: "performance", ar: "أداء", cat: "Vocab" },
+            { en: "sales", ar: "مبيعات", cat: "Vocab" },
+            { en: "platform", ar: "منصة", cat: "Vocab" },
+            { en: "sample", ar: "عينة / نموذج", cat: "Vocab" },
+            { en: "polished", ar: "مصقول / متقن / جذاب", cat: "Vocab" },
+            { en: "schedule", ar: "جدول مواعيد", cat: "Vocab" },
+            { en: "position", ar: "وظيفة / منصب", cat: "Vocab" },
+            { en: "section", ar: "قسم", cat: "Vocab" },
+            { en: "presence", ar: "حضور", cat: "Vocab" },
+            { en: "seek", ar: "يبحث عن", cat: "Vocab" },
+            { en: "professional", ar: "محترف", cat: "Vocab" },
+            { en: "promotional", ar: "ترويجي", cat: "Vocab" },
+            { en: "recommendation", ar: "توصية", cat: "Vocab" },
+            { en: "traditional", ar: "تقليدي", cat: "Vocab" },
+            { en: "separate", ar: "منفصل", cat: "Vocab" },
+            { en: "transform", ar: "يحول / يتحول", cat: "Vocab" },
+            { en: "silos", ar: "صوامع (فرق منفصلة)", cat: "Vocab" },
+            { en: "trends", ar: "اتجاهات", cat: "Vocab" },
+            { en: "specific", ar: "محدد", cat: "Vocab" },
+            { en: "stakeholders", ar: "الجهات المعنية", cat: "Vocab" },
+            { en: "up-to-date", ar: "حديث / محدث", cat: "Vocab" },
+            { en: "updated", ar: "محدث", cat: "Vocab" },
+            { en: "strategy", ar: "استراتيجية", cat: "Vocab" },
+            { en: "visual", ar: "بصري", cat: "Vocab" },
+            { en: "strength", ar: "قوة / نقاط قوة", cat: "Vocab" },
+            { en: "weakness", ar: "ضعف / نقاط ضعف", cat: "Vocab" },
+            { en: "submit", ar: "يرسل", cat: "Vocab" },
+
+            // Expressions
+            { en: "apply to", ar: "يقدم طلبًا لـ …", cat: "Expression" },
+            { en: "for apply", ar: "لتقديم الطلب", cat: "Expression" },
+            { en: "hand in", ar: "يسلم", cat: "Expression" },
+            { en: "break ... into", ar: "يقسم … إلى", cat: "Expression" },
+            { en: "interview formats", ar: "صيغ المقابلة", cat: "Expression" },
+            { en: "coordinate with", ar: "ينسق مع", cat: "Expression" },
+            { en: "job hunter", ar: "باحث عن عمل", cat: "Expression" },
+            { en: "job seeker", ar: "باحث عن عمل", cat: "Expression" },
+            { en: "fill in", ar: "يملأ", cat: "Expression" },
+            { en: "job market", ar: "سوق العمل", cat: "Expression" },
+            { en: "focus on", ar: "يركز على", cat: "Expression" },
+            { en: "job posting", ar: "إعلان وظيفة", cat: "Expression" },
+            { en: "give way to", ar: "يؤدي إلى", cat: "Expression" },
+            { en: "keep up with trends", ar: "يواكب الاتجاهات", cat: "Expression" },
+            { en: "keep up with", ar: "يواكب", cat: "Expression" },
+            { en: "open doors", ar: "فتح الأبواب", cat: "Expression" },
+            { en: "learn from", ar: "من التعلم", cat: "Expression" },
+            { en: "search process", ar: "عملية البحث", cat: "Expression" },
+            { en: "specialize in", ar: "متخصص في", cat: "Expression" },
+            { en: "look for", ar: "للبحث عن", cat: "Expression" },
+            { en: "under pressure", ar: "تحت الضغط", cat: "Expression" }
+        ];
+
+        let state = {
+            xp: 0,
+            streak: 0,
+            wordsMastered: 0,
+            totalAttempts: 0,
+            correctAttempts: 0,
+            startTime: Date.now(),
+            qIndex: 0,
+            currentWord: null,
+            isLocked: false,
+            timeLeft: 20,
+            timer: null,
+            dailyGoal: 25,
+            audioCtx: null,
+            sessionCorrect: 0,
+            questionsInSession: 0,
+            settings: {
+                sound: true,
+                zen: false,
+                milestones: true
+            }
+        };
+
+        function initAudio() {
+            if (!state.audioCtx) {
+                state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (!state.settings.sound) return;
+            initAudio();
+            const osc = state.audioCtx.createOscillator();
+            const gain = state.audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(state.audioCtx.destination);
+            const now = state.audioCtx.currentTime;
+
+            if (type === 'correct') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.1);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.2, now + 0.05);
+                gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+            } else if (type === 'milestone') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(329.63, now);
+                osc.frequency.setValueAtTime(440, now + 0.1);
+                osc.frequency.setValueAtTime(523.25, now + 0.2);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.15, now + 0.05);
+                gain.gain.linearRampToValueAtTime(0, now + 0.5);
+                osc.start(now); osc.stop(now + 0.5);
+            } else {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(120, now);
+                osc.frequency.linearRampToValueAtTime(60, now + 0.2);
+                gain.gain.setValueAtTime(0, now);
+                gain.gain.linearRampToValueAtTime(0.1, now + 0.05);
+                gain.gain.linearRampToValueAtTime(0, now + 0.4);
+                osc.start(now); osc.stop(now + 0.4);
+            }
+        }
+
+        function saveSettings() {
+            state.settings.sound = document.getElementById('setting-sound').checked;
+            state.settings.zen = document.getElementById('setting-zen').checked;
+            state.settings.milestones = document.getElementById('setting-milestone').checked;
+            document.getElementById('quiz-timer-container').style.display = state.settings.zen ? 'none' : 'block';
+        }
+
+        function updateUI() {
+            const successRate = state.totalAttempts === 0 ? 0 : Math.round((state.correctAttempts / state.totalAttempts) * 100);
+            const level = Math.floor(state.xp / 500) + 1;
+            const levelProgress = (state.xp % 500) / 5;
+            const masteryPercentage = Math.round((state.wordsMastered / vocabulary.length) * 100);
+
+            document.getElementById('stat-words-mastered').innerText = `${state.wordsMastered} / ${vocabulary.length}`;
+            document.getElementById('stat-success-rate').innerText = `${successRate}%`;
+            document.getElementById('main-progress-bar').style.width = `${masteryPercentage}%`;
+            document.getElementById('main-progress-text').innerText = `${masteryPercentage}%`;
+            
+            document.getElementById('header-xp').innerText = state.xp;
+            document.getElementById('header-streak').innerText = `🔥 ${state.streak}`;
+            document.getElementById('sidebar-level-text').innerText = `Lv. ${level} Professional`;
+            document.getElementById('sidebar-xp-bar').style.width = `${levelProgress}%`;
+
+            const goalProgress = Math.min(state.wordsMastered / state.dailyGoal, 1);
+            document.getElementById('goal-ring').style.strokeDashoffset = 264 - (goalProgress * 264);
+            document.getElementById('goal-text').innerText = state.wordsMastered;
+
+            const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+            const m = Math.floor(elapsed / 60);
+            const s = elapsed % 60;
+            document.getElementById('stat-time-studied').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId + '-tab').classList.remove('hidden');
+            document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('nav-' + tabId).classList.add('active');
+            
+            if (tabId === 'quiz') startSession();
+            else stopTimer();
+            updateUI();
+        }
+
+        function startSession() {
+            vocabulary.sort(() => Math.random() - 0.5);
+            state.qIndex = 0;
+            state.questionsInSession = 0;
+            state.sessionCorrect = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            state.isLocked = false;
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            state.currentWord = vocabulary[state.qIndex];
+            document.getElementById('current-word').innerText = state.currentWord.en;
+            
+            const progress = (state.qIndex / vocabulary.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = progress + '%';
+            document.getElementById('quiz-progress-label').innerText = `${state.qIndex}/${vocabulary.length}`;
+
+            let options = [state.currentWord.ar];
+            while(options.length < 4) {
+                let r = vocabulary[Math.floor(Math.random() * vocabulary.length)].ar;
+                if(!options.includes(r)) options.push(r);
+            }
+            options.sort(() => Math.random() - 0.5);
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('div');
+                btn.className = "choice-card p-6 rounded-3xl font-black text-xl text-right arabic-text";
+                btn.dir = "rtl";
+                btn.innerText = opt;
+                btn.onclick = () => handleChoice(btn, opt);
+                container.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function handleChoice(el, val) {
+            if (state.isLocked) return;
+            state.isLocked = true;
+            stopTimer();
+
+            state.totalAttempts++;
+            state.questionsInSession++;
+            const correct = state.currentWord.ar;
+            let isCorrect = (val === correct);
+
+            if (isCorrect) {
+                playSound('correct');
+                state.correctAttempts++;
+                state.sessionCorrect++;
+                state.wordsMastered++;
+                state.xp += 20;
+                state.streak++;
+                if (el) el.classList.add('correct');
+            } else {
+                playSound('wrong');
+                state.streak = 0;
+                if (el) el.classList.add('wrong');
+                document.querySelectorAll('.choice-card').forEach(c => {
+                    if (c.innerText === correct) c.classList.add('correct');
+                });
+            }
+
+            updateUI();
+            
+            if (state.questionsInSession >= 5 && state.settings.milestones) {
+                setTimeout(triggerMilestone, 600);
+            }
+            
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function triggerMilestone() {
+            const container = document.getElementById('quiz-card-main');
+            const overlay = document.createElement('div');
+            overlay.className = 'milestone-overlay';
+            
+            playSound('milestone');
+            const accuracy = Math.round((state.sessionCorrect / 5) * 100);
+
+            overlay.innerHTML = `
+                <div class="text-center">
+                    <span class="text-7xl mb-6 block">💼</span>
+                    <h2 class="text-5xl font-black text-white mb-4">PROFESSIONAL ADVANCEMENT</h2>
+                    <p class="text-emerald-400 font-bold text-xl mb-8">${accuracy}% Performance Rating</p>
+                    <div class="flex gap-4 justify-center">
+                        <div class="bg-white/5 border border-white/10 px-8 py-4 rounded-3xl">
+                            <span class="block text-[10px] text-slate-500 font-black uppercase">Batch Mastered</span>
+                            <span class="text-2xl font-black text-white">5 Terms</span>
+                        </div>
+                        <div class="bg-white/5 border border-white/10 px-8 py-4 rounded-3xl">
+                            <span class="block text-[10px] text-slate-500 font-black uppercase">Bonus XP</span>
+                            <span class="text-2xl font-black text-white">+${state.sessionCorrect * 20}</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="mt-12 bg-emerald-500 text-white px-16 py-5 rounded-3xl font-black hover:scale-105 transition-all shadow-xl shadow-emerald-500/20" onclick="this.parentElement.remove()">BACK TO WORK</button>
+            `;
+
+            container.appendChild(overlay);
+            state.questionsInSession = 0;
+            state.sessionCorrect = 0;
+        }
+
+        function handleNext() {
+            state.qIndex++;
+            if (state.qIndex < vocabulary.length) loadQuestion();
+            else showTab('dashboard');
+        }
+
+        function startTimer() {
+            clearInterval(state.timer);
+            if (state.settings.zen) return;
+            state.timeLeft = 20;
+            const display = document.getElementById('quiz-timer-container');
+            state.timer = setInterval(() => {
+                state.timeLeft -= 0.1;
+                display.innerText = state.timeLeft.toFixed(1) + 's';
+                if (state.timeLeft <= 0) handleChoice(null, null);
+            }, 100);
+        }
+
+        function stopTimer() { clearInterval(state.timer); }
+
+        function initVault() {
+            const body = document.getElementById('vault-table-body');
+            body.innerHTML = '';
+            vocabulary.forEach(word => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-white/[0.02] transition-colors";
+                tr.innerHTML = `
+                    <td class="p-8 font-black text-white text-lg">${word.en}</td>
+                    <td class="p-8 text-emerald-400 text-right font-black text-xl arabic-text" dir="rtl">${word.ar}</td>
+                    <td class="p-8 text-center">
+                        <span class="px-4 py-1.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-black uppercase tracking-widest">${word.cat}</span>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        window.onload = () => {
+            initVault();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
